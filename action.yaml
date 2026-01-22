@@ -33,19 +33,23 @@ inputs:
     description: Client payload as recived by github webhook
     required: false
     default: ${{ toJSON(github.event.client_payload) }}
-  
+
 runs:
   using: "composite"
   steps:
     - name: Check if at least one cloud account connection is configured
       shell: bash
       run: |
-        if [[ ! -n "${{ inputs.AWS_ACCESS_KEY_ID }}" && ! -n "${{ inputs.GOOGLE_CREDENTIALS }}" && ! -n "${{ inputs.AZURE_CLIENT_ID }}" ]]; then
+        if [[ ! -n "$AWS_ACCESS_KEY_ID" && ! -n "$GOOGLE_CREDENTIALS" && ! -n "$AZURE_CLIENT_ID" ]]; then
           echo "No cloud accounts were configured"
           echo "Aborting..."
           exit 1
         fi
         echo "At least one cloud account is configured"
+      env:
+        GOOGLE_CREDENTIALS: ${{ inputs.GOOGLE_CREDENTIALS }}
+        AWS_ACCESS_KEY_ID: ${{ inputs.AWS_ACCESS_KEY_ID }}
+        AZURE_CLIENT_ID: ${{ inputs.AZURE_CLIENT_ID }}
 
     - name: GCP login
       if: ${{ inputs.GOOGLE_CREDENTIALS != ''}}
